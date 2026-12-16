@@ -70,6 +70,13 @@ def test_setup_keeps_existing_logging_format(monkeypatch: MonkeyPatch) -> None:
     assert spy.logging_format_override_disabled is True
 
 
+def test_setup_adds_no_log_export_handler(monkeypatch: MonkeyPatch) -> None:
+    """Logs reach Loki from stdout, so tracing setup adds no OpenTelemetry log handler."""
+    spy = setup_tracing(monkeypatch)
+
+    assert spy.log_export_handler_disabled is True
+
+
 def test_setup_adds_trace_context_to_log_records(monkeypatch: MonkeyPatch) -> None:
     """Log lines written inside a span carry its trace and span identifiers."""
     TracingBootstrapSpy().install(monkeypatch)

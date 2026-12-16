@@ -75,8 +75,11 @@ class TracerProviderSpy:
 class LoggingInstrumentorSpy:
     setup: TracingBootstrapSpy
 
-    def instrument(self, *, set_logging_format: bool, inject_trace_context: bool) -> None:
+    def instrument(
+        self, *, set_logging_format: bool, inject_trace_context: bool, enable_log_auto_instrumentation: bool
+    ) -> None:
         self.setup.logging_format_override_disabled = not set_logging_format
+        self.setup.log_export_handler_disabled = not enable_log_auto_instrumentation
 
 
 @dataclass(slots=True)
@@ -102,6 +105,7 @@ class SQLAlchemyInstrumentorSpy:
 @dataclass(slots=True)
 class TracingBootstrapSpy:
     logging_format_override_disabled: bool = False
+    log_export_handler_disabled: bool = False
     fastapi_app: FastAPI | None = None
     fastapi_exclude_spans: tuple[str, ...] = ()
     fastapi_excluded_urls: str | None = None
