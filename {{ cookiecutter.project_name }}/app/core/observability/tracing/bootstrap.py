@@ -40,7 +40,7 @@ def setup(app: FastAPI, settings: Settings) -> None:
     if endpoint is None:
         raise ValueError('OBSERVABILITY_TRACING_OTLP_ENDPOINT is required when tracing is enabled')
     endpoint_url = endpoint.encoded_string()
-    LoggingInstrumentor().instrument(set_logging_format=False)
+    LoggingInstrumentor().instrument(set_logging_format=False, inject_trace_context=True)
     FastAPIInstrumentor().instrument_app(app, exclude_spans=['send', 'receive'], excluded_urls=EXCLUDED_URLS_REGEX)
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
     SQLAlchemyInstrumentor().instrument()

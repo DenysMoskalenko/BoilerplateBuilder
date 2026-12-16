@@ -1,13 +1,18 @@
 {%- if cookiecutter.use_otel_observability == "yes" %}
+import json
+import logging
 from typing import TypedDict, Unpack
 
 from fastapi import FastAPI
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.semconv.attributes import service_attributes
+from opentelemetry.trace import NonRecordingSpan, SpanContext, use_span
 import pytest
 from pytest import MonkeyPatch
 
 from app.core.config import get_settings, Settings
+from app.core.logging import StructuredJsonFormatter
 import app.core.observability.tracing.bootstrap as tracing_bootstrap
 from tests.unit.core.observability.mocks import SpanExporterSpy, TracingBootstrapSpy
 
@@ -60,6 +65,26 @@ def test_setup_keeps_existing_logging_format(monkeypatch: MonkeyPatch) -> None:
     spy = setup_tracing(monkeypatch)
 
     assert spy.logging_format_override_disabled is True
+
+
+def test_setup_adds_trace_context_to_log_records(monkeypatch: MonkeyPatch) -> None:
+    """Log lines written inside a span carry its trace and span identifiers."""
+    TracingBootstrapSpy().install(monkeypatch)
+    monkeypatch.setattr(tracing_bootstrap, 'LoggingInstrumentor', LoggingInstrumentor)
+    span = NonRecordingSpan(SpanContext(trace_id=0xABC, span_id=0xDEF, is_remote=False))
+
+    try:
+        tracing_bootstrap.setup(app=FastAPI(), settings=build_settings(tracing_otlp_endpoint='http://localhost:4317'))
+        with use_span(span):
+            record = logging.getLogger().makeRecord('app.test', logging.INFO, __file__, 1, 'hello', (), None)
+    finally:
+        LoggingInstrumentor().uninstrument()
+
+    payload = json.loads(StructuredJsonFormatter().format(record))
+    assert {'trace_id': payload.get('trace_id'), 'span_id': payload.get('span_id')} == {
+        'trace_id': f'{0xABC:032x}',
+        'span_id': f'{0xDEF:016x}',
+    }
 
 
 def test_setup_instruments_fastapi(monkeypatch: MonkeyPatch) -> None:

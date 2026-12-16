@@ -72,7 +72,7 @@ class TracerProviderSpy:
 class LoggingInstrumentorSpy:
     setup: TracingBootstrapSpy
 
-    def instrument(self, *, set_logging_format: bool) -> None:
+    def instrument(self, *, set_logging_format: bool, inject_trace_context: bool) -> None:
         self.setup.logging_format_override_disabled = not set_logging_format
 
 
