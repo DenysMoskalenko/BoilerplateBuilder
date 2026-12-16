@@ -9,47 +9,47 @@ readme = "README.md"
 requires-python = "=={{ cookiecutter.python_version }}.*"
 
 dependencies = [
-    "fastapi==0.164.0",
-    "pydantic-settings==2.16.1",
-    "pydantic==2.14.3",
-    "uvicorn[standard]==0.54.0",
+    "fastapi==0.167.0",
+    "pydantic-settings==2.16.4",
+    "pydantic==2.14.4",
+    "uvicorn[standard]==0.56.0",
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
     "alembic==1.20.1",
     "fastapi-filter[sqlalchemy]==3.0.0",
-    "fastapi-pagination==0.16.1",
-    "psycopg[binary]==3.3.6",
-    "sqlalchemy[asyncio]==2.0.55",
+    "fastapi-pagination==0.16.4",
+    "psycopg[binary]==3.3.10",
+    "sqlalchemy[asyncio]==2.0.59",
 {%- endif %}
 {%- if cookiecutter.project_type in ["fastapi_agent", "fastapi_db_agent"] %}
-    "boto3==1.43.118",
-    "boto3-stubs[bedrock-runtime]==1.43.118",
-    "pydantic-ai-slim[openai,bedrock]==2.61.0",
+    "boto3==1.44.23",
+    "boto3-stubs[bedrock-runtime]==1.44.23",
+    "pydantic-ai-slim[openai,bedrock]==2.80.0",
     "pydantic-extra-types==2.11.1",
 {%- endif %}
 {%- if cookiecutter.use_otel_observability == "yes" %}
-    "opentelemetry-sdk==1.45.2",
-    "opentelemetry-exporter-otlp==1.45.2",
-    "opentelemetry-instrumentation-logging==0.66b2",
-    "opentelemetry-semantic-conventions==0.66b2",
+    "opentelemetry-sdk==1.45.3",
+    "opentelemetry-exporter-otlp==1.45.3",
+    "opentelemetry-instrumentation-logging==0.66b3",
+    "opentelemetry-semantic-conventions==0.66b3",
     "prometheus-client==0.26.0",
-    "opentelemetry-instrumentation-fastapi==0.66b2",
-    "prometheus-fastapi-instrumentator==8.1.0",
+    "opentelemetry-instrumentation-fastapi==0.66b3",
+    "prometheus-fastapi-instrumentator==8.1.1",
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
-    "opentelemetry-instrumentation-sqlalchemy==0.66b2",
+    "opentelemetry-instrumentation-sqlalchemy==0.66b3",
 {%- endif %}
 {%- endif %}
 ]
 
 [dependency-groups]
 dev = [
-    "ruff==0.17.2",
-    "ty==0.0.104",
-    "prek==0.5.7",
-    "complexipy==8.2.0",
-    "httpx2==2.16.0",
+    "ruff==0.17.7",
+    "ty==1.4.0",
+    "prek==0.6.1",
+    "complexipy==9.0.0",
+    "httpx2==2.18.1",
     "polyfactory==3.5.0",
-    "pytest==9.1.1",
-    "pytest-asyncio==1.4.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
     "pytest-html==4.2.0",
     "freezegun==1.5.5",
@@ -75,7 +75,7 @@ exclude-newer = "5 days"
 preview-features = ["audit-command", "malware-check"]
 
 [build-system]
-requires = ["hatchling==1.32.4"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
