@@ -27,15 +27,15 @@ dependencies = [
     "pydantic-extra-types==2.11.1",
 {%- endif %}
 {%- if cookiecutter.use_otel_observability == "yes" %}
-    "opentelemetry-sdk==1.45.3",
-    "opentelemetry-exporter-otlp==1.45.3",
-    "opentelemetry-instrumentation-logging==0.66b3",
-    "opentelemetry-semantic-conventions==0.66b3",
+    "opentelemetry-sdk==1.46.1",
+    "opentelemetry-exporter-otlp==1.46.1",
+    "opentelemetry-instrumentation-logging==0.67b1",
+    "opentelemetry-semantic-conventions==0.67b1",
     "prometheus-client==0.26.0",
-    "opentelemetry-instrumentation-fastapi==0.66b3",
+    "opentelemetry-instrumentation-fastapi==0.67b1",
     "prometheus-fastapi-instrumentator==8.1.1",
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
-    "opentelemetry-instrumentation-sqlalchemy==0.66b3",
+    "opentelemetry-instrumentation-sqlalchemy==0.67b1",
 {%- endif %}
 {%- endif %}
 ]
@@ -87,7 +87,13 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 addopts = ["-ra"]
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+{%- if cookiecutter.use_otel_observability == "yes" %}
+    # Fixed in https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5445; remove once it is released.
+    "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning:opentelemetry.instrumentation.logging",
+{%- endif %}
+]
 
 [tool.ty.rules]
 unused-type-ignore-comment = "ignore"
