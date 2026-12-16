@@ -1,14 +1,22 @@
 {%- if cookiecutter.use_otel_observability == "yes" %}
+import json
+import logging
 from typing import TypedDict, Unpack
 
 from fastapi import FastAPI
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.semconv.attributes import service_attributes
+from opentelemetry.trace import NonRecordingSpan, SpanContext, use_span
 import pytest
 from pytest import MonkeyPatch
 
 from app.core.config import get_settings, Settings
+from app.core.logging import StructuredJsonFormatter
 import app.core.observability.tracing.bootstrap as tracing_bootstrap
+{%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
+from app.infrastructure.db.database import async_engine
+{%- endif %}
 from tests.unit.core.observability.mocks import SpanExporterSpy, TracingBootstrapSpy
 
 
@@ -60,6 +68,33 @@ def test_setup_keeps_existing_logging_format(monkeypatch: MonkeyPatch) -> None:
     spy = setup_tracing(monkeypatch)
 
     assert spy.logging_format_override_disabled is True
+
+
+def test_setup_adds_no_log_export_handler(monkeypatch: MonkeyPatch) -> None:
+    """Logs reach Loki from stdout, so tracing setup adds no OpenTelemetry log handler."""
+    spy = setup_tracing(monkeypatch)
+
+    assert spy.log_export_handler_disabled is True
+
+
+def test_setup_adds_trace_context_to_log_records(monkeypatch: MonkeyPatch) -> None:
+    """Log lines written inside a span carry its trace and span identifiers."""
+    TracingBootstrapSpy().install(monkeypatch)
+    monkeypatch.setattr(tracing_bootstrap, 'LoggingInstrumentor', LoggingInstrumentor)
+    span = NonRecordingSpan(SpanContext(trace_id=0xABC, span_id=0xDEF, is_remote=False))
+
+    try:
+        tracing_bootstrap.setup(app=FastAPI(), settings=build_settings(tracing_otlp_endpoint='http://localhost:4317'))
+        with use_span(span):
+            record = logging.getLogger().makeRecord('app.test', logging.INFO, __file__, 1, 'hello', (), None)
+    finally:
+        LoggingInstrumentor().uninstrument()
+
+    payload = json.loads(StructuredJsonFormatter().format(record))
+    assert {'trace_id': payload.get('trace_id'), 'span_id': payload.get('span_id')} == {
+        'trace_id': f'{0xABC:032x}',
+        'span_id': f'{0xDEF:016x}',
+    }
 
 
 def test_setup_instruments_fastapi(monkeypatch: MonkeyPatch) -> None:
@@ -153,7 +188,7 @@ def test_setup_requires_endpoint(monkeypatch: MonkeyPatch) -> None:
     assert spy.span_exporter is None
     assert spy.tracer_provider is None
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
-    assert spy.sqlalchemy_was_instrumented is False
+    assert spy.sqlalchemy_engine is None
 {%- endif %}
 {%- if cookiecutter.project_type in ["fastapi_agent", "fastapi_db_agent"] %}
     assert spy.agent_instrumentation is None
@@ -161,11 +196,11 @@ def test_setup_requires_endpoint(monkeypatch: MonkeyPatch) -> None:
 
 
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
-def test_setup_instruments_sqlalchemy(monkeypatch: MonkeyPatch) -> None:
-    """Tracing setup instruments SQLAlchemy when database support is generated."""
+def test_setup_instruments_the_app_database_engine(monkeypatch: MonkeyPatch) -> None:
+    """Tracing setup instruments the engine the app queries, so SQL statements get spans."""
     spy = setup_tracing(monkeypatch)
 
-    assert spy.sqlalchemy_was_instrumented is True
+    assert spy.sqlalchemy_engine is async_engine().sync_engine
 
 
 {%- endif %}

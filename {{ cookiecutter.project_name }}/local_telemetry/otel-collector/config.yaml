@@ -6,20 +6,19 @@ receivers:
         endpoint: 0.0.0.0:4317
 
 exporters:
-  otlphttp:
+  otlp_http:
     # export to Tempo via OTLP HTTP within the compose network
     endpoint: http://{{ cookiecutter.project_name.lower() }}-tempo:4318
     compression: gzip
+    sending_queue:
+      batch:
+        enabled: true
   debug:
     verbosity: normal
-
-processors:
-  batch: { }
 
 service:
   pipelines:
     traces:
       receivers: [ otlp ]
-      processors: [ batch ]
-      exporters: [ otlphttp, debug ]
+      exporters: [ otlp_http, debug ]
 {%- endif %}

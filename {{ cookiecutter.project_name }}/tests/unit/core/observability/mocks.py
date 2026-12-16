@@ -12,6 +12,9 @@ from pytest import MonkeyPatch
 {%- if cookiecutter.project_type in ["fastapi_agent", "fastapi_db_agent"] %}
 from pydantic_ai import InstrumentationSettings
 {%- endif %}
+{%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
+from sqlalchemy import Engine
+{%- endif %}
 
 from app.core.config import Settings
 import app.core.observability.bootstrap as observability_bootstrap
@@ -72,8 +75,11 @@ class TracerProviderSpy:
 class LoggingInstrumentorSpy:
     setup: TracingBootstrapSpy
 
-    def instrument(self, *, set_logging_format: bool) -> None:
+    def instrument(
+        self, *, set_logging_format: bool, inject_trace_context: bool, enable_log_auto_instrumentation: bool
+    ) -> None:
         self.setup.logging_format_override_disabled = not set_logging_format
+        self.setup.log_export_handler_disabled = not enable_log_auto_instrumentation
 
 
 @dataclass(slots=True)
@@ -91,14 +97,15 @@ class FastAPIInstrumentorSpy:
 class SQLAlchemyInstrumentorSpy:
     setup: TracingBootstrapSpy
 
-    def instrument(self) -> None:
-        self.setup.sqlalchemy_was_instrumented = True
+    def instrument(self, *, engine: Engine) -> None:
+        self.setup.sqlalchemy_engine = engine
 
 
 {%- endif %}
 @dataclass(slots=True)
 class TracingBootstrapSpy:
     logging_format_override_disabled: bool = False
+    log_export_handler_disabled: bool = False
     fastapi_app: FastAPI | None = None
     fastapi_exclude_spans: tuple[str, ...] = ()
     fastapi_excluded_urls: str | None = None
@@ -108,7 +115,7 @@ class TracingBootstrapSpy:
     tracer_provider: TracerProviderSpy | None = None
     global_tracer_provider: TracerProviderSpy | None = None
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
-    sqlalchemy_was_instrumented: bool = False
+    sqlalchemy_engine: Engine | None = None
 {%- endif %}
 {%- if cookiecutter.project_type in ["fastapi_agent", "fastapi_db_agent"] %}
     agent_instrumentation: InstrumentationSettings | None = None
