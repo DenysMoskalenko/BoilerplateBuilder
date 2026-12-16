@@ -9,7 +9,7 @@ from app.domains.examples_agent.routes import router as examples_agent_router
 {%- endif %}
 
 
-# Include into the app directly: every nested APIRouter level keeps another copy of each route and its Depends() tree
+# Include into the app directly: a router that nests others can keep another copy of every route's Depends() tree
 def setup_routers(app: FastAPI) -> None:
     app.include_router(health_checks_router)
 {%- if cookiecutter.project_type in ["fastapi_agent", "fastapi_db_agent"] %}
