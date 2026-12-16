@@ -14,6 +14,9 @@ from pytest import MonkeyPatch
 from app.core.config import get_settings, Settings
 from app.core.logging import StructuredJsonFormatter
 import app.core.observability.tracing.bootstrap as tracing_bootstrap
+{%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
+from app.infrastructure.db.database import async_engine
+{%- endif %}
 from tests.unit.core.observability.mocks import SpanExporterSpy, TracingBootstrapSpy
 
 
@@ -178,7 +181,7 @@ def test_setup_requires_endpoint(monkeypatch: MonkeyPatch) -> None:
     assert spy.span_exporter is None
     assert spy.tracer_provider is None
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
-    assert spy.sqlalchemy_was_instrumented is False
+    assert spy.sqlalchemy_engine is None
 {%- endif %}
 {%- if cookiecutter.project_type in ["fastapi_agent", "fastapi_db_agent"] %}
     assert spy.agent_instrumentation is None
@@ -186,11 +189,11 @@ def test_setup_requires_endpoint(monkeypatch: MonkeyPatch) -> None:
 
 
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
-def test_setup_instruments_sqlalchemy(monkeypatch: MonkeyPatch) -> None:
-    """Tracing setup instruments SQLAlchemy when database support is generated."""
+def test_setup_instruments_the_app_database_engine(monkeypatch: MonkeyPatch) -> None:
+    """Tracing setup instruments the engine the app queries, so SQL statements get spans."""
     spy = setup_tracing(monkeypatch)
 
-    assert spy.sqlalchemy_was_instrumented is True
+    assert spy.sqlalchemy_engine is async_engine().sync_engine
 
 
 {%- endif %}

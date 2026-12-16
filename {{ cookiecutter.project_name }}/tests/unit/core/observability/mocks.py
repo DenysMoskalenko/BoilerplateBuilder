@@ -12,6 +12,9 @@ from pytest import MonkeyPatch
 {%- if cookiecutter.project_type in ["fastapi_agent", "fastapi_db_agent"] %}
 from pydantic_ai import InstrumentationSettings
 {%- endif %}
+{%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
+from sqlalchemy import Engine
+{%- endif %}
 
 from app.core.config import Settings
 import app.core.observability.bootstrap as observability_bootstrap
@@ -91,8 +94,8 @@ class FastAPIInstrumentorSpy:
 class SQLAlchemyInstrumentorSpy:
     setup: TracingBootstrapSpy
 
-    def instrument(self) -> None:
-        self.setup.sqlalchemy_was_instrumented = True
+    def instrument(self, *, engine: Engine) -> None:
+        self.setup.sqlalchemy_engine = engine
 
 
 {%- endif %}
@@ -108,7 +111,7 @@ class TracingBootstrapSpy:
     tracer_provider: TracerProviderSpy | None = None
     global_tracer_provider: TracerProviderSpy | None = None
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
-    sqlalchemy_was_instrumented: bool = False
+    sqlalchemy_engine: Engine | None = None
 {%- endif %}
 {%- if cookiecutter.project_type in ["fastapi_agent", "fastapi_db_agent"] %}
     agent_instrumentation: InstrumentationSettings | None = None

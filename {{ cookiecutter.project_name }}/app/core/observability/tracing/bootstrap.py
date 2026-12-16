@@ -19,6 +19,9 @@ from pydantic_ai import Agent, InstrumentationSettings
 {%- endif %}
 
 from app.core.config import Settings
+{%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
+from app.infrastructure.db.database import async_engine
+{%- endif %}
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +46,7 @@ def setup(app: FastAPI, settings: Settings) -> None:
     LoggingInstrumentor().instrument(set_logging_format=False, inject_trace_context=True)
     FastAPIInstrumentor().instrument_app(app, exclude_spans=['send', 'receive'], excluded_urls=EXCLUDED_URLS_REGEX)
 {%- if cookiecutter.project_type in ["fastapi_db", "fastapi_db_agent"] %}
-    SQLAlchemyInstrumentor().instrument()
+    SQLAlchemyInstrumentor().instrument(engine=async_engine().sync_engine)
 {%- endif %}
 
     sampler = TraceIdRatioBased(settings.OBSERVABILITY.tracing_sample_rate_percent / 100)
