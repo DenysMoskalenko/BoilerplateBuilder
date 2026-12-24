@@ -174,7 +174,7 @@ def main() -> None:
             run_command(['uv', 'run', 'make', 'test'], cwd=destination, env={'UV_CACHE_DIR': str(uv_cache_dir)})
 
             print(f'\n=== Auditing dependencies for {project_name} ===')
-            run_command(['uv', 'audit', '--locked'], cwd=destination, env={'UV_CACHE_DIR': str(uv_cache_dir)})
+            run_command(['uv', 'audit', '--locked', '--preview-features', 'audit-command'], cwd=destination, env={'UV_CACHE_DIR': str(uv_cache_dir)})
 
         print('\n✅ Completed lint & test runs for all requested project types.')
     finally:

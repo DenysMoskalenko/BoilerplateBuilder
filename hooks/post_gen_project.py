@@ -31,8 +31,8 @@ def validate_observability_config():
 def validate_uv_version():
     """Fail before touching any files when uv is older than pyproject's [tool.uv] required-version.
 
-    uv older than 0.12 cannot parse the project's [tool.uv] table and silently ignores it,
-    so the generated lock would miss its settings instead of failing.
+    A uv that cannot parse the project's [tool.uv] table silently ignores it, so the generated lock
+    would miss its settings instead of failing.
     """
     try:
         installed = subprocess.run(["uv", "--version"], check=True, capture_output=True, text=True).stdout
