@@ -87,7 +87,7 @@ jobs:
 
       - name: Audit dependencies
         working-directory: ./TestProject
-        run: uv audit --locked
+        run: uv audit --locked --preview-features audit-command
 
   test-template-generation:
     runs-on: ubuntu-latest

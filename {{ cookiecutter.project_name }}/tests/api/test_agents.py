@@ -27,8 +27,8 @@ from tests.mocks.agent_mocks import build_mock_model, build_raising_model
 from tests.mocks.agent_mocks import build_output_model_response
 {%- endif %}
 
-RATE_LIMITED_DETAIL = 'Too many requests to the AI provider. Please try again in a moment.'
-UNAVAILABLE_DETAIL = 'AI provider temporarily unavailable. Please retry shortly.'
+RATE_LIMITED_DETAIL = 'Too Many Requests'
+UNAVAILABLE_DETAIL = 'Service Unavailable'
 
 
 class TestCreateExampleAgentResponse:
@@ -59,7 +59,7 @@ class TestCreateExampleAgentResponse:
             (
                 UsageLimitExceeded('The next request would exceed the request_limit of 5'),
                 503,
-                'AI agent exceeded its usage limit.',
+                UNAVAILABLE_DETAIL,
                 logging.WARNING,
             ),
         ],

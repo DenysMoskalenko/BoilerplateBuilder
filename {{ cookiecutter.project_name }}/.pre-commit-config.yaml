@@ -32,7 +32,7 @@ repos:
       - id: uv-audit
         name: uv audit
         # --locked: report only, never rewrite uv.lock.
-        entry: uv audit --locked
+        entry: uv audit --locked --preview-features audit-command
         language: system
         files: ^(uv\.lock|pyproject\.toml|uv\.toml)$
         pass_filenames: false

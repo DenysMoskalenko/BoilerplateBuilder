@@ -15,7 +15,7 @@ test:
 	uv run pytest
 
 test-coverage:
-	uv run pytest --cov=app --cov-report=term-missing --cov-report=html --cov-fail-under=90
+	uv run pytest --cov=app --cov-report=term-missing --cov-report=html --cov-fail-under=90 --cov-precision=2
 
 check: lint typecheck complexitycheck test-coverage
 	@echo "✓ All checks passed"

@@ -33,6 +33,7 @@ jobs:
     env:
       # Fails closed when OSV is unreachable, so it stays out of local runs and the Docker build.
       UV_MALWARE_CHECK: '1'
+      UV_PREVIEW_FEATURES: audit-command,malware-check
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1

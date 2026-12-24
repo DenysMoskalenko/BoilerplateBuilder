@@ -48,26 +48,17 @@ def conflict_exception_handler(request: Request, exc: AlreadyExistError) -> NoRe
 def model_http_error_exception_handler(request: Request, exc: ModelHTTPError) -> NoReturn:
     if exc.status_code == status.HTTP_429_TOO_MANY_REQUESTS:
         _logger.warning('AI provider rate limited the request: %s', exc)
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail='Too many requests to the AI provider. Please try again in a moment.',
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS) from exc
     ai_provider_unavailable_exception_handler(request, exc)
 
 
 def ai_provider_unavailable_exception_handler(request: Request, exc: ModelAPIError | BotoCoreError) -> NoReturn:  # noqa: ARG001
     _logger.error('AI provider request failed', exc_info=exc)
-    raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail='AI provider temporarily unavailable. Please retry shortly.',
-    ) from exc
+    raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from exc
 
 
 def usage_limit_exceeded_exception_handler(request: Request, exc: UsageLimitExceeded) -> NoReturn:  # noqa: ARG001
     _logger.warning('AI agent exceeded its usage limit: %s', exc)
-    raise HTTPException(
-        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        detail='AI agent exceeded its usage limit.',
-    ) from exc
+    raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from exc
 {%- endif %}
 {%- endif %}

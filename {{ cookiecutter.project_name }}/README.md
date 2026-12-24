@@ -4,9 +4,8 @@
 
 ### Run on the host
 
-Requires uv 0.13.5 or newer. Dependencies install from wheels only (`no-build = true`), with no per-package
-exemption (`no-build-package` only adds packages to the block list). For a package that ships only a source
-distribution, pick a release that publishes wheels or remove `no-build`.
+Requires uv 0.13.5 or newer. Dependencies install from wheels only (`no-build = true`). For a package that
+ships only a source distribution, add `no-binary-package = ["<package>"]` under `[tool.uv]`: uv then builds that one.
 
 Resolution ignores releases younger than 5 days (`exclude-newer`). To take a newer release, such as a security fix,
 set `<package> = false` under `[tool.uv.exclude-newer-package]` and remove the entry once the release is 5 days old.
